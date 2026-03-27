@@ -1,5 +1,5 @@
 # main.py
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends, Request
 import time
 import asyncio
 
@@ -14,3 +14,22 @@ def sync_task():
 async def async_task():
     await asyncio.sleep(5) # Non-blocking, async task
     return {"message":"Async task completed"}
+
+@app.post("/webhook")
+async def webhook(request: Request):
+    payload = await request.json()
+
+    print("Headers:", request.headers)
+    print("Body:", payload)
+
+    return {"status":"ok"}
+
+async def log_request(request: Request):
+    print(f"Request path: {request.url.path}")
+    return {"path": request.url.path}
+
+
+@app.get("/log/", dependencies=[Depends(log_request)])
+async def log_route():
+    return {"message": "Logging each request"}
+
