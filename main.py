@@ -2,6 +2,7 @@
 from fastapi import FastAPI, Depends, Request
 import time
 import asyncio
+import httpx
 
 app = FastAPI()
 
@@ -32,4 +33,14 @@ async def log_request(request: Request):
 @app.get("/log/", dependencies=[Depends(log_request)])
 async def log_route():
     return {"message": "Logging each request"}
+
+async def fetch_data():
+    async with httpx.AsyncClient() as client:
+        response = await client.get("https://jsonplaceholder.typicode.com/posts/1")
+    return response.json()
+
+@app.get("/external-data/")
+async def get_external_data(data: dict = Depends(fetch_data)):
+    return {"external_data": data}
+
 
